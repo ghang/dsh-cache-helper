@@ -9,7 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 export const REPOSITORY = 'ghang/dsh-cache-helper';
 export const PACKAGE = 'dsh-cache-helper';
 const REGISTRY = 'https://registry.npmjs.org/';
-const JOBS = ['check (22.19.0)', 'check (24.18.1)'];
+const JOBS = ['check (24.22.3)', 'check (26.13.1)'];
 const MAX_BYTES = 32 * 1024 * 1024;
 const require = (condition, rule) => { if (!condition) throw new Error(rule); };
 export const hash = (bytes, algorithm = 'sha256', encoding = 'hex') => createHash(algorithm).update(bytes).digest(encoding);

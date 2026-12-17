@@ -62,8 +62,9 @@ try {
   for (const [name, version] of Object.entries(manifest.devDependencies)) assert.match(version, /^\d+\.\d+\.\d+(?:-[\w.]+)?$/, `Pin devDependency ${name}`);
   assert.equal(manifest.dependencies, undefined, 'Host packages must remain peers');
   const { evaluatePluginCompatibility } = await import('@deepseek-ai/dsh-app-boot');
-  assert.equal(evaluatePluginCompatibility(manifest, {}, '0.2.1-rc.2'), undefined);
-  for (const version of ['0.1.0', '0.2.0', '0.3.0-rc.1', '0.3.0']) assert.ok(evaluatePluginCompatibility(manifest, {}, version), `Must reject DSH ${version}`);
+  assert.equal(evaluatePluginCompatibility(manifest, {}, '0.3.0-rc.1'), undefined);
+  assert.equal(evaluatePluginCompatibility(manifest, {}, '0.3.0-rc.3'), undefined);
+  for (const version of ['0.1.0', '0.2.1-rc.2', '0.2.2-rc.5', '0.4.0-rc.1', '0.4.0']) assert.ok(evaluatePluginCompatibility(manifest, {}, version), `Must reject DSH ${version}`);
 
   // A release has no skip switch: the browser and native runtime suites are mandatory.
   const sourceTests = tests(npm, ['test']);
@@ -101,17 +102,14 @@ try {
     const { symlink } = await import('node:fs/promises');
     await symlink(join(root, 'node_modules'), join(packageRoot, 'node_modules'), 'dir');
     run(process.execPath, ['--input-type=module', '-e', 'const p=await import("./lib/index.mjs"); if(typeof p.createCacheHelper!=="function" || typeof p.apply!=="function") process.exit(1);'], { cwd: packageRoot, capture: true });
-    const artifactSuites = ['integration', 'attachments', 'operations', 'config-integration', 'client', 'client-next', 'client-iteration',
-      'analysis-facts', 'analysis-service', 'session-identity', 'p0-review', 'fact-cache', 'accounting-projection',
-      'session-catalog', 'analysis-jobs', 'child-control', 'child-gate', 'child-ui-integration', 'cache-review',
-      'iteration-review', 'repository-cache'];
+    const artifactSuites = ['pricing', 'diff', 'analyzer-session', 'integration', 'client-syntax'];
     artifactTests = tests(process.execPath, ['--test', '--test-reporter=tap', ...artifactSuites.map(name => `tests/${name}.test.mjs`)], { ...process.env, DSH_CACHE_HELPER_TEST_ARTIFACT: packageRoot });
   } finally { await rm(scratch, { force: true, recursive: true }); }
   const sha256 = createHash('sha256').update(await readFile(stable)).digest('hex');
   assert.equal(await sourceDigest(root, await sourceFiles(root)), sourceSha256, 'Source changed during artifact verification');
   await writeFile(join(out, 'SHA256SUMS'), `${sha256}  dsh-cache-helper.tgz\n`);
   const runtime = (await resolveRuntimePackages()).map(({ name, version }) => ({ name, version }));
-  const report = { name: manifest.name, version: manifest.version, status: 'local-candidate', sourceSha256, node: process.version, runtime, sourceTests, artifactTests, sourceAudit, tarball: { name: 'dsh-cache-helper.tgz', sha256, bytes: (await lstat(stable)).size, files: packageFiles }, checks: ['source-privacy', 'host-compatibility', 'full-tests', 'build-source-parity', 'pack-manifest', 'unpacked-entries', 'artifact-import', 'artifact-native-integration', 'artifact-browser'], identity: 'not-checked-local-preparation-only', publication: 'not-published' };
+  const report = { name: manifest.name, version: manifest.version, status: 'local-candidate', sourceSha256, node: process.version, runtime, sourceTests, artifactTests, sourceAudit, tarball: { name: 'dsh-cache-helper.tgz', sha256, bytes: (await lstat(stable)).size, files: packageFiles }, checks: ['source-privacy', 'host-compatibility', 'full-tests', 'build-source-parity', 'pack-manifest', 'unpacked-entries', 'artifact-import', 'artifact-tests'], identity: 'not-checked-local-preparation-only', publication: 'not-published' };
   await writeFile(join(out, 'release-report.json'), `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify({ status: report.status, version: manifest.version, sha256, artifacts: '.release/' }));
 } catch (error) {

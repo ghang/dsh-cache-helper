@@ -6,14 +6,10 @@ import { pathToFileURL } from 'node:url';
 
 export const REQUIRED_RUNTIME_PACKAGES = [
   '@deepseek-ai/cordis',
+  '@deepseek-ai/schemastery',
   '@deepseek-ai/dsh-llm',
-  '@deepseek-ai/dsh-llm-deepseek',
-  '@deepseek-ai/dsh-session',
-  '@deepseek-ai/dsh-session-projection',
-  '@deepseek-ai/dsh-system-prompt',
-  '@deepseek-ai/dsh-tools',
-  '@deepseek-ai/dsh-agent',
-  '@deepseek-ai/dsh-agent-loop',
+  '@deepseek-ai/dsh-home-paths',
+  '@deepseek-ai/dsh-app-boot',
 ];
 
 function runtimeError(name, code) {
@@ -47,10 +43,12 @@ export async function resolveRuntimePackages({ packages = REQUIRED_RUNTIME_PACKA
 
 export async function loadRuntime(options) {
   const resolved = await resolveRuntimePackages(options);
-  return Object.fromEntries(await Promise.all(resolved.map(async item => {
-    try { return [item.name, await import(pathToFileURL(item.entry).href)]; }
+  const loaded = {};
+  for (const item of resolved) {
+    try { loaded[item.name] = await import(pathToFileURL(item.entry).href); }
     catch { throw runtimeError(item.name, 'RUNTIME_IMPORT_FAILED'); }
-  })));
+  }
+  return loaded;
 }
 
 function isMain() {

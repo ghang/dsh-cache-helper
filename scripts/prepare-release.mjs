@@ -34,6 +34,6 @@ if (args.length !== 2 || args[0] !== '--out') {
     }
     const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
     await writeFile(join(destination, '.release-source.json'), `${JSON.stringify({ schema: 1, name: manifest.name, version: manifest.version, sourceSha256: await sourceDigest(root, files) }, null, 2)}\n`);
-    console.log(JSON.stringify({ status: 'source-exported-not-published', name: manifest.name, version: manifest.version, files: files.length, gitHistory: false, next: ['npm ci --ignore-scripts --registry=https://registry.npmjs.org/', 'npx playwright install chromium', 'npm run check:release'] }));
+    console.log(JSON.stringify({ status: 'source-exported-not-published', name: manifest.name, version: manifest.version, files: files.length, gitHistory: false, next: ['npm ci --ignore-scripts --registry=https://registry.npmjs.org/', 'npm run check:release'] }));
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: ['22.19.0', '24.18.1']
+        node: ['24.22.3', '26.13.1']
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +35,6 @@ jobs:
           git config --local user.useConfigOnly true
           npm run check:identity -- --all
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npx --no-install playwright install --with-deps chromium
       - run: npm run check:release
       - name: Retain candidate reports
         if: always()

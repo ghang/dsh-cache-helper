@@ -1,13 +1,14 @@
 {
   "name": "dsh-cache-helper",
-  "version": "0.3.3",
-  "description": "DSH 缓存命中统计、发送前缓存风险确认与会话缓存看板",
+  "version": "0.4.0",
+  "description": "DSH 0.3 缓存前缀风险发送前门禁、精确 Diff / 峰谷费用估算与一键新会话根因分析",
   "type": "module",
   "main": "lib/index.mjs",
   "exports": {
     ".": "./lib/index.mjs",
     "./client": "./lib/client.js",
-    "./analysis": "./lib/analysis.mjs",
+    "./diff": "./lib/diff.mjs",
+    "./pricing": "./lib/pricing.mjs",
     "./package.json": "./package.json"
   },
   "files": [
@@ -32,55 +33,32 @@
     }
   },
   "engines": {
-    "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.5",
-    "@deepseek-ai/schemastery": "^3.18.5",
-    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-session": ">=0.2.1-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-home-paths": ">=0.2.1-rc.2 <0.3.0-0",
-    "zod": "^4.4.3"
+    "@deepseek-ai/cordis": ">=4.2.0 <5.0.0",
+    "@deepseek-ai/schemastery": ">=3.20.0 <4.0.0",
+    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-session": ">=0.3.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-home-paths": ">=0.3.0-rc.1 <0.4.0-0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/dsh-app-boot": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-home-paths": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.3",
+    "@deepseek-ai/schemastery": "3.20.1"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
     "prepack": "npm run build",
     "test": "node --test --test-reporter=tap tests/*.test.mjs",
+    "test:e2e": "node scripts/e2e-real-dsh.mjs",
     "verify:runtime": "node scripts/verify-runtime.mjs",
+    "check:identity": "node scripts/check-identity.mjs",
     "check:release": "node scripts/check-release.mjs",
-    "prepare:release": "node scripts/prepare-release.mjs",
-    "check:identity": "node scripts/check-identity.mjs"
-  },
-  "devDependencies": {
-    "@deepseek-ai/cordis": "4.0.5",
-    "@deepseek-ai/schemastery": "3.18.5",
-    "@deepseek-ai/dsh-agent": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-agent-loop": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-app-boot": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-home-paths": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-llm": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-llm-deepseek": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-session": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-session-projection": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-system-prompt": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-tools": "0.2.1-rc.2",
-    "playwright": "1.62.1",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "@deepseek-ai/dsh-settings": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-config-editor": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-compaction": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-compaction-basic": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-token-meter": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-session-persistence": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "0.2.1-rc.2",
-    "zod": "4.4.3",
-    "@deepseek-ai/dsh-subagent": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-subagent-fork-in-process": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-subagent-spawn-in-process": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-working-directory": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-session-query": "0.2.1-rc.2"
+    "prepare:release": "node scripts/prepare-release.mjs"
   },
   "repository": {
     "type": "git",
@@ -94,7 +72,7 @@
     "dsh-plugin",
     "deepseek",
     "cache",
-    "usage"
+    "prefix-guard"
   ],
   "author": "ghang",
   "license": "MIT",
