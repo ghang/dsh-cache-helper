@@ -73,13 +73,22 @@ function turnStepOf(session) {
 }
 
 function sessionRoleIdentity(session, runtimeIdentity) {
-  if (runtimeIdentity) return runtimeIdentity;
   const header = session?.header ?? {};
   const isSub = header.origin === 'subagent' || (Number.isFinite(header.delegationDepth) && header.delegationDepth > 0);
+  const directParentId = runtimeIdentity?.directParentId ?? header.parentSession ?? null;
+  const rootSessionId = runtimeIdentity?.rootSessionId ?? header.rootSession ?? directParentId ?? session?.id ?? null;
+  if (runtimeIdentity) {
+    return {
+      ...runtimeIdentity,
+      role: runtimeIdentity.role ?? 'sub',
+      directParentId,
+      rootSessionId,
+    };
+  }
   return {
     role: isSub ? 'sub' : 'main',
-    directParentId: header.parentSession ?? null,
-    rootSessionId: header.rootSession ?? header.parentSession ?? session?.id ?? null,
+    directParentId,
+    rootSessionId,
   };
 }
 

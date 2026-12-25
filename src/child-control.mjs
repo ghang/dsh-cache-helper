@@ -82,9 +82,16 @@ export class ChildControl {
   snapshot(sessionId) {
     const active = this.#active(sessionId);
     if (!active) return null;
-    return { local: true, targetSessionId: sessionId, directParentId: active.parentSessionId,
-      depth: active.session.header.delegationDepth ?? null, activationGeneration: active.runId,
-      provider: active.provider ?? null };
+    return {
+      role: 'sub',
+      local: true,
+      targetSessionId: sessionId,
+      directParentId: active.parentSessionId,
+      rootSessionId: active.session.header.rootSession ?? active.parentSessionId ?? sessionId,
+      depth: active.session.header.delegationDepth ?? null,
+      activationGeneration: active.runId,
+      provider: active.provider ?? null,
+    };
   }
 
   matches(sessionId, generation, session) {
