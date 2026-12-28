@@ -2,7 +2,7 @@
 
 面向 DeepSeek Harness（`0.3.0-rc.3`+）的轻量级**上下文缓存前缀守门员**：在发送前捕获前缀破坏风险并展示精确 Diff 与峰谷多花费用估算，保留真实未命中 WARN 与每轮末次缓存读数，并支持**一键创建新会话让 Agent 排查缓存失效原因**。
 
-**当前版本：0.4.0（2026-12-17）。**
+**当前版本：0.4.1（2026-12-28）。**
 
 ## 为什么在 0.4.0 做减法
 
@@ -24,7 +24,7 @@
 ## 兼容范围
 
 - **Node.js**：`^24.22.3 || >=26.13.1`
-- **DeepSeek Harness**：`>=0.3.0-rc.1 <0.4.0-0`（已验证 `0.3.0-rc.3`）
+- **DeepSeek Harness**：`>=0.3.0-rc.1 <0.5.0-0`（已验证 `0.3.0-rc.3` / `0.4.0-rc.1`）
 
 ## 安装
 
@@ -39,7 +39,7 @@ npm run build
 npm test
 npm run test:e2e   # 隔离拉起真实 dsh web 并真实调用 DeepSeek 验证 6 组正/反向用例
 npm pack --pack-destination ~/.dsh/local-packages
-dsh plugin --profile web add ~/.dsh/local-packages/dsh-cache-helper-0.4.0.tgz
+dsh plugin --profile web add ~/.dsh/local-packages/dsh-cache-helper-0.4.1.tgz
 dsh --profile web --dump-config
 ```
 

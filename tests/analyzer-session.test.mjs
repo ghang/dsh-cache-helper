@@ -80,6 +80,60 @@ test('launchAnalysisSession creates, renames, and prompts a new workspace sessio
   assert.match(calls[2][1].content[0].text, /发送前缓存风险拦截/);
 });
 
+// DSH 0.4 workspace shape: no `path`, directory resolved through `workspaceRegistry.environments`.
+async function launchWithEnvironments(workspaces, mainDirectory) {
+  const created = [];
+  const services = {
+    workspaceRegistry: {
+      list: () => workspaces,
+      environments: { mainDirectory },
+    },
+    sessionController: {
+      async create(req) { created.push(req); return { sessionId: 'session-new-04' }; },
+      async rename(req) { return { title: req.title, seq: 1 }; },
+      async prompt() { return { accepted: true }; },
+    },
+  };
+  const res = await launchAnalysisSession({ get: name => services[name] }, {
+    trigger: 'warning',
+    sourceSessionId: 'session-src-04',
+    cwd: '/tmp/proj',
+    changes: [],
+  });
+  return { res, created };
+}
+
+test('launchAnalysisSession resolves a DSH 0.4 workspace through environments.mainDirectory', async () => {
+  const directories = { 'env-1': '/tmp/other', 'env-2': '/tmp/proj' };
+  const { res, created } = await launchWithEnvironments([
+    { id: 'ws-none', sessionIds: [] },
+    { id: 'ws-broken', defaultEnvironmentId: 'env-broken', sessionIds: [] },
+    { id: 'ws-1', defaultEnvironmentId: 'env-1', sessionIds: [] },
+    { id: 'ws-2', defaultEnvironmentId: 'env-2', sessionIds: [] },
+  ], id => {
+    if (!directories[id]) throw new Error(`Unknown environment ${id}`);
+    return directories[id];
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(res.workspaceId, 'ws-2');
+  assert.deepEqual(created, [{ workspaceId: 'ws-2' }]);
+});
+
+test('launchAnalysisSession falls back to cwd when environments.mainDirectory throws or does not match', async () => {
+  const workspaces = [{ id: 'ws-1', defaultEnvironmentId: 'env-1', sessionIds: [] }];
+  for (const mainDirectory of [
+    () => { throw new Error('environment unavailable'); },
+    () => '/tmp/other',
+    () => undefined,
+  ]) {
+    const { res, created } = await launchWithEnvironments(workspaces, mainDirectory);
+    assert.equal(res.ok, true);
+    assert.equal(res.workspaceId, null);
+    assert.deepEqual(created, [{ cwd: '/tmp/proj' }]);
+  }
+});
+
 test('launchAnalysisSession degrades gracefully when sessionController is unavailable', async () => {
   const res = await launchAnalysisSession({ get: () => undefined }, {
     trigger: 'warning',

@@ -113,7 +113,7 @@ async function run() {
 
   let proc;
   try {
-    console.log('→ Booting isolated dsh web (0.3.0-rc.3)...');
+    console.log('→ Booting isolated dsh web (0.3/0.4)...');
     const server = await startDshWeb({ dshHome, env: process.env });
     proc = server.proc;
     const parsed = new URL(server.loginUrl);

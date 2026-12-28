@@ -62,9 +62,8 @@ try {
   for (const [name, version] of Object.entries(manifest.devDependencies)) assert.match(version, /^\d+\.\d+\.\d+(?:-[\w.]+)?$/, `Pin devDependency ${name}`);
   assert.equal(manifest.dependencies, undefined, 'Host packages must remain peers');
   const { evaluatePluginCompatibility } = await import('@deepseek-ai/dsh-app-boot');
-  assert.equal(evaluatePluginCompatibility(manifest, {}, '0.3.0-rc.1'), undefined);
-  assert.equal(evaluatePluginCompatibility(manifest, {}, '0.3.0-rc.3'), undefined);
-  for (const version of ['0.1.0', '0.2.1-rc.2', '0.2.2-rc.5', '0.4.0-rc.1', '0.4.0']) assert.ok(evaluatePluginCompatibility(manifest, {}, version), `Must reject DSH ${version}`);
+  for (const version of ['0.3.0-rc.1', '0.3.0-rc.3', '0.4.0-rc.1', '0.4.0']) assert.equal(evaluatePluginCompatibility(manifest, {}, version), undefined, `Must accept DSH ${version}`);
+  for (const version of ['0.1.0', '0.2.1-rc.2', '0.2.2-rc.5', '0.5.0-rc.1', '0.5.0']) assert.ok(evaluatePluginCompatibility(manifest, {}, version), `Must reject DSH ${version}`);
 
   // A release has no skip switch: the browser and native runtime suites are mandatory.
   const sourceTests = tests(npm, ['test']);

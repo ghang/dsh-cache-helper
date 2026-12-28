@@ -2,6 +2,14 @@
 
 本文件区分本地验证和公开发行。已发布版本及安装资产见 [GitHub Releases](https://github.com/ghang/dsh-cache-helper/releases)。
 
+## 0.4.1 — 2026-12-28
+
+兼容范围扩展为 DeepSeek Harness `>=0.3.0-rc.1 <0.5.0-0`，在保留 DSH `0.3.x` 支持的同时适配 `0.4.0-rc.1` / `0.4.x`；Node 范围保持 `^24.22.3 || >=26.13.1`。
+
+- **DSH 0.4 兼容声明**：`engines.dsh` 与 `@deepseek-ai/dsh-llm` / `dsh-session` / `dsh-home-paths` 的 peers 统一为 `>=0.3.0-rc.1 <0.5.0-0`，开发依赖锁定到 DSH `0.4.0-rc.1`、`cordis` `4.3.0` 与 `schemastery` `3.21.0`；发行检查同步断言接受 `0.3.x` / `0.4.x`，拒绝 `0.2.x` 及更早版本与 `0.5.x`。
+- **分析会话工作区解析**：DSH `0.4.0` 移除 `Workspace.path` 后，「新会话分析原因」改经 `workspaceRegistry.environments.mainDirectory(ws.defaultEnvironmentId)` 匹配工作区主目录，仍优先按原会话归属匹配并兼容 `0.3.x` 的 `ws.path`；目录查询异常或未命中时回退为按原工作目录创建会话。
+- **子任务身份快照**：`ChildControl.snapshot` 补充 `role` 与 `rootSessionId`，使子任务运行时身份包含角色与根会话归属。
+
 ## 0.4.0 — 2026-12-17
 
 **破坏性兼容升级**：兼容范围调整为 DeepSeek Harness `>=0.3.0-rc.1 <0.4.0-0`、Node `^24.22.3 || >=26.13.1`，适配 DSH `0.3.0-rc.3`（React 19、`webServer` owner 鉴权与 `@deepseek-ai/dsh-llm` `markAgentLoopRequest` 请求范围判断）。

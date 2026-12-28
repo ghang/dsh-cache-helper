@@ -78,6 +78,17 @@ export function buildCacheAnalysisPrompt(context) {
   ].join('\n');
 }
 
+// DSH 0.4 dropped `Workspace.path`; the directory now belongs to the workspace's
+// default environment. An unresolvable environment only disqualifies that workspace.
+function workspaceMainDirectory(environments, ws) {
+  if (!ws.defaultEnvironmentId || typeof environments?.mainDirectory !== 'function') return undefined;
+  try {
+    return environments.mainDirectory(ws.defaultEnvironmentId);
+  } catch {
+    return undefined;
+  }
+}
+
 function resolveWorkspaceId(ctx, sourceSessionId, cwd) {
   const registry = ctx.get?.('workspaceRegistry') ?? ctx.workspaceRegistry;
   if (!registry || typeof registry.list !== 'function') return undefined;
@@ -86,8 +97,8 @@ function resolveWorkspaceId(ctx, sourceSessionId, cwd) {
   const bySession = workspaces.find(ws => Array.isArray(ws.sessionIds) && ws.sessionIds.includes(sourceSessionId));
   if (bySession) return bySession.id;
   if (cwd) {
-    const byPath = workspaces.find(ws => ws.path === cwd);
-    if (byPath) return byPath.id;
+    const byDirectory = workspaces.find(ws => ws.path === cwd || workspaceMainDirectory(registry.environments, ws) === cwd);
+    if (byDirectory) return byDirectory.id;
   }
   return undefined;
 }
